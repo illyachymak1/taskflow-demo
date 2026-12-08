@@ -114,7 +114,21 @@ function formatDate(value) {
           їх виконання.
         </p>
       </div>
-
+<f7-link
+  href="/d1/"
+  style="
+    display: flex;
+    justify-content: center;
+    padding: 14px;
+    margin-bottom: 20px;
+    background: #7952b3;
+    color: white;
+    border-radius: 10px;
+    font-weight: 600;
+  "
+>
+  Серверна база даних D1
+</f7-link>
       <h2>Статистика завдань</h2>
 
       <div class="statistics-grid">
