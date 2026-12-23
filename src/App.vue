@@ -1,61 +1,51 @@
-
-<template>
-  <f7-app v-bind="f7params">
-    <f7-view main url="/" />
-    <AppTabbar />
-  </f7-app>
-</template>
-
 <script setup>
-import AppTabbar from './components/AppTabbar.vue'
-import routes from './routes.js'
+import { onMounted, onUnmounted, ref } from 'vue';
+import { useAuthStore } from './stores/auth.js';
+import AuthPage from './pages/AuthPage.vue';
+import SecureWorkspace from './pages/SecureWorkspace.vue';
 
-const f7params = {
-  name: 'TaskFlow',
-  theme: 'auto',
-  routes,
-}
+const auth = useAuthStore();
+const error = ref('');
+
+const unauthorized = () => auth.reset();
+
+onMounted(async () => {
+  window.addEventListener('taskflow:unauthorized', unauthorized);
+
+  try {
+    await auth.restore();
+  } catch (e) {
+    error.value = e.message;
+  }
+});
+
+onUnmounted(() =>
+  window.removeEventListener('taskflow:unauthorized', unauthorized)
+);
 </script>
 
-<style>
-/* Новий колір активного пункту навігації */
-:root {
-  --f7-theme-color: #7952b3;
-  --f7-theme-color-rgb: 121, 82, 179;
-}
+<template>
+  <f7-app name="TaskFlow" theme="auto">
+    <f7-view main>
+      <f7-page>
+        <f7-navbar title="TaskFlow" />
 
-.tabbar .tab-link-active,
-.toolbar .tab-link-active,
-.tabbar .link.active,
-.toolbar .link.active {
-  color: #7952b3 !important;
-}
+        <f7-block v-if="!auth.ready">
+          Перевірка сесії…
+        </f7-block>
 
-.tabbar .tab-link-active i,
-.toolbar .tab-link-active i,
-.tabbar .link.active i,
-.toolbar .link.active i {
-  color: #7952b3 !important;
-}
+        <f7-block v-else-if="error">
+          {{ error }}. Оновіть сторінку після відновлення мережі.
+        </f7-block>
 
-/* Картки на вузькому екрані */
-@media (max-width: 600px) {
-  .stats-container {
-    grid-template-columns: 1fr !important;
-    gap: 10px !important;
-  }
+        <SecureWorkspace
+          v-else-if="auth.authenticated"
+          :key="auth.user.id"
+        />
 
-  .stat-card {
-    padding: 14px 12px !important;
-    border-radius: 12px !important;
-  }
+        <AuthPage v-else />
 
-  .stat-number {
-    font-size: 24px !important;
-  }
-
-  .stat-label {
-    font-size: 13px !important;
-  }
-}
-</style>
+      </f7-page>
+    </f7-view>
+  </f7-app>
+</template>
